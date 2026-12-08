@@ -16,12 +16,13 @@ public class TurretBehavior : MonoBehaviour
     {
         animator = GetComponent<Animator>();
         shootTimer = shootInterval;
-        player = GameObject.FindGameObjectWithTag("Player").transform;
+        var p = GameObject.FindGameObjectWithTag("Player");
+        if (p != null) player = p.transform;
     }
 
     void Update()
     {
-        //  SONIDO SOLO CUANDO ARI CERCA
+        if (player == null) return;
         float distanceToPlayer = Vector2.Distance(transform.position, player.position);
         if (distanceToPlayer > detectionRange)
         {
@@ -42,7 +43,8 @@ public class TurretBehavior : MonoBehaviour
         if (greyBallPrefab && shootPoint)
         {
             Instantiate(greyBallPrefab, shootPoint.position, shootPoint.rotation);
-            AudioManager.instance.PlaySound(AudioManager.instance.turretShootSound); 
+            if (AudioManager.instance != null)
+                AudioManager.instance.PlaySound(AudioManager.instance.turretShootSound);
         }
     }
 }

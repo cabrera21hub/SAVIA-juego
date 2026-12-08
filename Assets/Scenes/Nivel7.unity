@@ -1,4 +1,4 @@
-%YAML 1.1
+﻿%YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
 --- !u!29 &1
 OcclusionCullingSettings:
@@ -848,7 +848,7 @@ Camera:
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 2
-  m_BackGroundColor: {r: 1, g: 0.9243902, b: 0, a: 0}
+  m_BackGroundColor: {r: 0.04, g: 0.07, b: 0.04, a: 0}
   m_projectionMatrixMode: 1
   m_GateFitMode: 2
   m_FOVAxisMode: 0
@@ -11383,3 +11383,4 @@ SceneRoots:
   - {fileID: 935026943}
   - {fileID: 783838146}
   - {fileID: 1954223130}
+

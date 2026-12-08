@@ -8,6 +8,9 @@ public class VictoryTrigger : MonoBehaviour
     [Header("Siguiente Nivel")]
     public string nextLevelName = "Nivel2";
 
+    [Header("Es el ultimo nivel?")]
+    public bool isLastLevel = false;
+
     [Header("Delay en segundos")]
     public float delay = 2f;
 
@@ -20,10 +23,9 @@ public class VictoryTrigger : MonoBehaviour
 
         triggered = true;
 
-        // SONIDO DE VICTORIA (usando SOLO AudioManager)
-        AudioManager.instance.PlaySound(AudioManager.instance.victorySound);
+        if (AudioManager.instance != null)
+            AudioManager.instance.PlaySound(AudioManager.instance.victorySound);
 
-        // Opcional: animación de victoria de Ari
         other.GetComponent<Animator>()?.SetTrigger("Victory");
 
         Invoke("LoadNextLevel", delay);
@@ -31,6 +33,9 @@ public class VictoryTrigger : MonoBehaviour
 
     void LoadNextLevel()
     {
-        SceneManager.LoadScene(nextLevelName);
+        if (isLastLevel)
+            SceneManager.LoadScene("Creditos");
+        else
+            SceneManager.LoadScene(nextLevelName);
     }
 }

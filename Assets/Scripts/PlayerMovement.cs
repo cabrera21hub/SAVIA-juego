@@ -4,7 +4,7 @@ public class PlayerMovement : MonoBehaviour
 {
     [Header("Movimiento")]
     public float moveSpeed = 5f;
-    public float jumpForce = 5f;
+    public float jumpForce = 16f;
 
     [Header("Power-ups")]
     public float doubleJumpDuration = 10f;
@@ -39,6 +39,10 @@ public class PlayerMovement : MonoBehaviour
         spriteRenderer = GetComponent<SpriteRenderer>();
         animator = GetComponent<Animator>();
         health = GetComponent<PlayerHealth>();
+        rb.gravityScale = 1f;
+        // Doble salto siempre disponible
+        doubleJumpTimer = float.MaxValue;
+        canDoubleJump = true;
     }
 
     void Update()
@@ -88,7 +92,7 @@ public class PlayerMovement : MonoBehaviour
             {
                 Jump();
             }
-            else if (canDoubleJump && doubleJumpTimer > 0)
+            else if (canDoubleJump)
             {
                 Jump();
                 canDoubleJump = false;
@@ -101,7 +105,8 @@ public class PlayerMovement : MonoBehaviour
         rb.velocity = new Vector2(rb.velocity.x, jumpForce);
         isGrounded = false;
         animator.SetBool("IsJumping", true);
-        AudioManager.instance.PlaySound(AudioManager.instance.jumpSound);
+        if (AudioManager.instance != null)
+            AudioManager.instance.PlaySound(AudioManager.instance.jumpSound);
     }
 
     void HandleCrouch()
@@ -114,9 +119,10 @@ public class PlayerMovement : MonoBehaviour
     {
         if (Input.GetKeyDown(KeyCode.F) && hasColorLauncher && colorShotPrefab && shootPoint)
         {
-            animator.SetBool("IsAttacking", true);  // ? BOOL, no Trigger
-            AudioManager.instance.PlaySound(AudioManager.instance.attackSound);  // ? DISPARO
-            Invoke("EndAttack", 0.33f); // Duración animación Attack
+            animator.SetBool("IsAttacking", true);
+            if (AudioManager.instance != null)
+                AudioManager.instance.PlaySound(AudioManager.instance.attackSound);
+            Invoke("EndAttack", 0.33f);
         }
     }
     void EndAttack()
@@ -131,14 +137,9 @@ public class PlayerMovement : MonoBehaviour
 
         // Double Jump
         if (doubleJumpTimer > 0)
-        {
             doubleJumpTimer -= Time.deltaTime;
-            canDoubleJump = true;
-        }
         else
-        {
             canDoubleJump = false;
-        }
 
         // Inmortalidad parpadeo
         if (isInvincible)
@@ -157,13 +158,34 @@ public class PlayerMovement : MonoBehaviour
     void OnCollisionEnter2D(Collision2D collision)
     {
         if (collision.gameObject.CompareTag("Ground"))
-        {
-            isGrounded = true;
-            animator.SetBool("IsJumping", false);
-        }
+            CheckGroundContact(collision);
         else if (collision.gameObject.CompareTag("Enemy") && !isInvincible)
-        {
             health.GetHurt(1);
+    }
+
+    void OnCollisionStay2D(Collision2D collision)
+    {
+        if (collision.gameObject.CompareTag("Ground"))
+            CheckGroundContact(collision);
+    }
+
+    void OnCollisionExit2D(Collision2D collision)
+    {
+        if (collision.gameObject.CompareTag("Ground"))
+            isGrounded = false;
+    }
+
+    void CheckGroundContact(Collision2D collision)
+    {
+        foreach (ContactPoint2D contact in collision.contacts)
+        {
+            if (contact.normal.y > 0.5f)
+            {
+                isGrounded = true;
+                animator.SetBool("IsJumping", false);
+                canDoubleJump = true;
+                return;
+            }
         }
     }
 
@@ -176,7 +198,7 @@ public class PlayerMovement : MonoBehaviour
         }
     }
 
-    // === POWER-UPS PÚBLICOS ===
+    // === POWER-UPS PÃšBLICOS ===
     public void EnableDoubleJump() => doubleJumpTimer = doubleJumpDuration;
     public void ActivateSpeedBoost() => speedBoostTimer = speedBoostDuration;
 

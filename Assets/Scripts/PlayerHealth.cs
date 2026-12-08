@@ -25,9 +25,9 @@ public class PlayerHealth : MonoBehaviour
         currentHealth -= damage;
         UpdateUIVidas();
 
-        // CAMBIO 1: Hurt + SONIDO
         animator.SetBool("IsHurt", true);
-        AudioManager.instance.PlaySound(AudioManager.instance.hurtSound);  //  SONIDO FALTABA
+        if (AudioManager.instance != null)
+            AudioManager.instance.PlaySound(AudioManager.instance.hurtSound);
         Invoke("EndHurt", 0.33f);
 
         Debug.Log("Ari recibió daño, vidas restantes: " + currentHealth);
@@ -51,16 +51,18 @@ public class PlayerHealth : MonoBehaviour
     public void DieEnemy()
     {
         Debug.Log("Ari murió por enemigo");
-        animator.SetTrigger("DieEnemy");  //  TRIGGER, no Bool
-        AudioManager.instance.PlaySound(AudioManager.instance.dieSound);
+        animator.SetTrigger("DieEnemy");
+        if (AudioManager.instance != null)
+            AudioManager.instance.PlaySound(AudioManager.instance.dieSound);
         Invoke("RestartLevel", deathDelay);
     }
 
     public void DieFall()
     {
         Debug.Log("Ari cayó al vacío");
-        animator.SetTrigger("DieFall");   //  TRIGGER, no Bool
-        AudioManager.instance.PlaySound(AudioManager.instance.dieSound);
+        animator.SetTrigger("DieFall");
+        if (AudioManager.instance != null)
+            AudioManager.instance.PlaySound(AudioManager.instance.dieSound);
         Invoke("RestartLevel", deathDelay);
     }
 
